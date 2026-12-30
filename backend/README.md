@@ -53,6 +53,7 @@ Contract addresses stay blank until the contracts are deployed (not yet).
 |---|---|---|---|
 | GET | `/health` | — | liveness + chain/Cloudinary configured flags |
 | GET | `/config` | — | chainId, RPC, contract addresses (for the frontend) |
+| POST | `/contact` | — | submit a support message; returns 202 on SendGrid acceptance |
 | POST | `/auth/register` | — | create account + embedded wallet; returns `{ token, user }` |
 | POST | `/auth/login` | — | returns `{ token, user }` |
 | GET | `/auth/me` | Bearer | current user |
@@ -63,6 +64,20 @@ Contract addresses stay blank until the contracts are deployed (not yet).
 | GET | `/mandates?owner=&agent=&status=` | — | indexed on-chain mandates |
 | GET | `/deals?buyer=&seller=&agent=&state=` | — | indexed on-chain deals |
 | GET | `/deals/quote?price=&commissionBps=&platformFeeBps=` | — | split preview (base units) |
+
+### Support messages
+
+Set `SUPPORT_EMAIL` to the monitored recipient address, `EMAIL_FROM` to a verified
+SendGrid sender and `SENDGRID_API_KEY` on the backend. The web app uses
+`NEXT_PUBLIC_API_URL`. No mail credentials belong in the frontend.
+
+`POST /contact` accepts JSON with required `name`, `email` and `message` fields
+(maximum 120, 254 and 4000 characters). The visitor's email is the reply address.
+A 202 response means SendGrid accepted the message for processing. Inbox delivery
+is still subject to the provider. Support requests never use the console mail fallback.
+
+Run `node --test test/contact.test.js` from `backend/` to exercise the route
+with a simulated SendGrid transport.
 
 ### Creating a listing (`POST /listings`, multipart/form-data)
 

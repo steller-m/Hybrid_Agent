@@ -49,4 +49,10 @@ const reviewSchema = Joi.object({
   comment: Joi.string().allow("").max(1000).optional(),
 });
 
-module.exports = { registerSchema, loginSchema, createListingSchema, attachOwnerSchema, reviewSchema };
+const contactSchema = Joi.object({
+  name: Joi.string().trim().max(120).required(),
+  email: Joi.string().trim().email().max(254).required(),
+  message: Joi.string().trim().max(4000).required(),
+}).required();
+
+module.exports = { contactSchema, registerSchema, loginSchema, createListingSchema, attachOwnerSchema, reviewSchema };

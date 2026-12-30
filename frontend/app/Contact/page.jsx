@@ -4,6 +4,7 @@ import { MdSupportAgent, MdOutlineAutoFixHigh } from "react-icons/md";
 import { TbHelpTriangle } from "react-icons/tb";
 import { FiChevronDown, FiSearch } from 'react-icons/fi';
 import toast from 'react-hot-toast';
+import { api } from '../lib/api';
 
 const faqs = [
   {
@@ -68,18 +69,33 @@ const ContactPage = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) {
+    if (isSubmitting) return;
+
+    const { name, email, message } = formData;
+    if (!name.trim() || !email.trim() || !message.trim()) {
       toast.error('Please fill in all fields.');
       return;
     }
+
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const result = await api.contact({ name: name.trim(), email: email.trim(), message: message.trim() });
+      if (result?.accepted !== true) throw new Error('Missing confirmation');
       setFormData({ name: '', email: '', message: '' });
-      toast.success('Message sent! We\'ll be in touch soon.');
-    }, 1000);
+      toast.success('Your message was accepted for delivery.');
+    } catch (error) {
+      if (error.status === 400) {
+        toast.error('Check your name, email and message, then try again.');
+      } else if (error.status === 429) {
+        toast.error('Too many messages. Please try again later.');
+      } else {
+        toast.error('We couldn’t confirm delivery. Your draft is still here. Please try again later.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const inputClass = 'mt-1 block w-full px-3 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm bg-white dark:bg-[#121212]/50 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors text-sm';
@@ -171,15 +187,15 @@ const ContactPage = () => {
             <form className="space-y-5" onSubmit={handleFormSubmit}>
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Full Name</label>
-                <input type="text" id="name" name="name" value={formData.name} onChange={handleFormChange} className={inputClass} placeholder="Your name" />
+                <input type="text" id="name" name="name" required maxLength={120} readOnly={isSubmitting} value={formData.name} onChange={handleFormChange} className={inputClass} placeholder="Your name" />
               </div>
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Email Address</label>
-                <input type="email" id="email" name="email" value={formData.email} onChange={handleFormChange} className={inputClass} placeholder="you@example.com" />
+                <input type="email" id="email" name="email" required maxLength={254} readOnly={isSubmitting} value={formData.email} onChange={handleFormChange} className={inputClass} placeholder="you@example.com" />
               </div>
               <div>
                 <label htmlFor="message" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Message</label>
-                <textarea id="message" name="message" rows={4} value={formData.message} onChange={handleFormChange} className={inputClass + ' resize-none'} placeholder="How can we help?" />
+                <textarea id="message" name="message" required maxLength={4000} readOnly={isSubmitting} rows={4} value={formData.message} onChange={handleFormChange} className={inputClass + ' resize-none'} placeholder="How can we help?" />
               </div>
               <button
                 type="submit"

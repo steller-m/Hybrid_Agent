@@ -52,6 +52,7 @@ export const api = {
   me: () => request('/auth/me'),
   updateAvatar: (formData) => request('/auth/avatar', { method: 'PATCH', body: formData, isForm: true }),
   verifyKyc: () => request('/auth/kyc/verify', { method: 'POST' }),
+  contact: (body) => request('/contact', { method: 'POST', body, auth: false }),
   // public reads
   config: () => request('/config', { auth: false }),
   listings: (qs = '') => request(`/listings${qs}`, { auth: false }),

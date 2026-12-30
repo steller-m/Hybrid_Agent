@@ -1,0 +1,63 @@
+name: Bug report
+description: Report something that isn't working as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please search existing issues first.
+        **For security vulnerabilities, use private reporting (see `.github/SECURITY.md`) instead of a public issue.**
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the project is affected?
+      options:
+        - Frontend (Next.js web)
+        - Mobile (Expo)
+        - Backend (API / indexers)
+        - Contracts (Solidity / EVM)
+        - Contracts (Rust / Soroban)
+        - Docs / tooling
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide steps, sample inputs, or a minimal repro.
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser/device, node version, network (Sepolia / Stellar testnet), contract addresses if relevant.
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Paste relevant errors or attach screenshots (remove secrets and private keys first).
+      render: text
+    validations:
+      required: false

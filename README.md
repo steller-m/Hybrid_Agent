@@ -1,5 +1,9 @@
 # HybridAgent
 
+[![CI](https://github.com/steller-m/Hybrid_Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/steller-m/Hybrid_Agent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 **Live:** https://hybrid-agent-one.vercel.app
 
 **A global Web2/Web3 escrow marketplace for property & vehicle sales — where agents who own nothing earn by helping owners sell, and their commission is guaranteed on-chain.**
@@ -32,7 +36,7 @@ contracts-soroban/  Rust/Soroban (Stellar) — escrow + mandate registry port, +
 - **Agent reviews**: rate communication & professionalism; you can only review agents you've actually chatted with.
 - **Live indexers**: mirror on-chain escrow/mandate events into the document store — one for **EVM/Sepolia**, one for **Stellar/Soroban**.
 - **Cross-platform**: Both Next.js web and Expo React Native mobile clients.
-- **Integrations**: Resend (email), Cloudinary (images), Privy (embedded wallets), USDC on Sepolia, **USDC on Stellar**.
+- **Integrations**: SendGrid (transactional email), Cloudinary (images), Privy (embedded wallets), USDC on Sepolia, **USDC on Stellar**.
 - Security: Helmet, CORS, rate limiting, Joi validation.
 
 ## Multi-chain architecture: EVM/Sepolia + Stellar/Soroban
@@ -128,23 +132,44 @@ Each subproject has its own `package.json` and `.env.example` (copy to `.env`).
 
 ```bash
 # Contracts — EVM / Sepolia
-cd contracts && npm install && npm test
+cd contracts && npm ci && npm test
 
 # Contracts — Stellar / Soroban
 cd contracts-soroban && cargo test                 # Rust unit tests
 cargo build --release --target wasm32v1-none       # build deployable .wasm
 
 # Backend  (needs the S3/Filebase doc store + optional SOROBAN_* vars)
-cd backend && npm install && npm run dev      # http://localhost:4000
+cd backend && npm ci && npm test && npm run dev    # http://localhost:4000
 
 # Frontend
-cd frontend && npm install && npm run dev     # http://localhost:3000
+cd frontend && npm ci && npm run build && npm run dev   # http://localhost:3000
 
 # Mobile
-cd mobile && npm install && npm start         # Expo Dev Server
+cd mobile && npm ci && npm start               # Expo Dev Server
 ```
 
 See `CLAUDE.md` for architecture notes and conventions.
+
+## Contributing
+
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for setup,
+conventions, and the PR process, [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for
+community standards, and [.github/SECURITY.md](.github/SECURITY.md) for private
+vulnerability reporting. Good starting points are the
+[`good first issue`](https://github.com/steller-m/Hybrid_Agent/labels/good%20first%20issue)
+and [`help wanted`](https://github.com/steller-m/Hybrid_Agent/labels/help%20wanted)
+issues. Every PR is checked by GitHub Actions (Hardhat tests, Soroban `cargo test`,
+backend tests, and a Next.js production build).
+
+## Funding
+
+HybridAgent is funded by its community through
+[Drips](https://www.drips.network/) — see [`FUNDING.json`](FUNDING.json). If this
+project is useful to you, consider supporting ongoing development there.
+
+## License
+
+[MIT](LICENSE) © 2026 HybridAgent contributors.
 
 ## Status
 

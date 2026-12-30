@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and help
+    url: https://github.com/steller-m/Hybrid_Agent/issues/new?labels=question
+    about: Ask questions, share ideas, or coordinate with contributors.
+  - name: Contributing guide
+    url: https://github.com/steller-m/Hybrid_Agent/blob/main/CONTRIBUTING.md
+    about: Setup instructions, conventions, and PR process.
+  - name: Report a security vulnerability privately
+    url: https://github.com/steller-m/Hybrid_Agent/security/advisories/new
+    about: Please do not disclose contract or key-handling vulnerabilities in public issues.

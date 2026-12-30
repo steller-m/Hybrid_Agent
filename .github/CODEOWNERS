@@ -1,0 +1,6 @@
+# Default owner for reviews across the repository.
+* @primexk5
+
+# Smart contracts and settlement logic
+/contracts/ @primexk5
+/contracts-soroban/ @primexk5

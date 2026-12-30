@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
+    "test": "node --test test/*.test.js",
     "indexer:soroban": "node scripts/runSorobanIndexer.js",
     "seed:claim-demo": "node scripts/seedClaimDemo.js"
   },

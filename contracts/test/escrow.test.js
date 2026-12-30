@@ -31,22 +31,13 @@ describe("HybridEscrow", function () {
     await usdc.connect(buyer).approve(await escrow.getAddress(), USDC(1_000_000));
   });
 
-  async function createAcceptedMandate(commissionBps) {
-    const expiry = (await ethers.provider.getBlock("latest")).timestamp + 86400;
-    await mandates.connect(owner).createMandate(agent.address, LISTING_REF, commissionBps, expiry);
-    const id = (await mandates.nextMandateId()) - 1n;
-    await mandates.connect(agent).acceptMandate(id);
-    return id;
-  }
-
   it("splits an agent-brokered sale: agent commission, platform fee, owner remainder", async function () {
     const price = USDC(100_000);
     const commissionBps = 500; // 5%
-    const mandateId = await createAcceptedMandate(commissionBps);
 
     await escrow
       .connect(agent)
-      .createDeal(buyer.address, owner.address, agent.address, price, LISTING_REF, mandateId);
+      .createDeal(buyer.address, owner.address, agent.address, price, LISTING_REF, commissionBps);
     const dealId = (await escrow.nextDealId()) - 1n;
 
     await escrow.connect(buyer).fundDeal(dealId);
@@ -88,13 +79,20 @@ describe("HybridEscrow", function () {
     expect(await escrow.accruedFees()).to.equal(USDC(500)); // 1% retained for deployer
   });
 
-  it("rejects an agent-brokered deal without a valid mandate", async function () {
-    const price = USDC(10_000);
+  it("rejects a deal whose commission and platform fee exceed 100%", async function () {
     await expect(
       escrow
         .connect(agent)
-        .createDeal(buyer.address, owner.address, agent.address, price, LISTING_REF, 999)
-    ).to.be.revertedWith("invalid mandate");
+        .createDeal(buyer.address, owner.address, agent.address, USDC(10_000), LISTING_REF, 9_950)
+    ).to.be.revertedWith("splits exceed 100%");
+  });
+
+  it("rejects deal creation from a caller who is neither seller nor agent", async function () {
+    await expect(
+      escrow
+        .connect(buyer)
+        .createDeal(buyer.address, owner.address, agent.address, USDC(10_000), LISTING_REF, 500)
+    ).to.be.revertedWith("not seller side");
   });
 
   it("lets the arbiter refund the buyer on a dispute", async function () {
@@ -124,5 +122,56 @@ describe("HybridEscrow", function () {
 
     await escrow.connect(owner).claimAfterTimeout(dealId);
     expect(await usdc.balanceOf(owner.address)).to.equal(USDC(29_700)); // minus 1% fee
+  });
+});
+
+describe("MandateRegistry", function () {
+  let mandates;
+  let owner, agent, other;
+  const commissionBps = 500;
+  let expiry;
+
+  beforeEach(async function () {
+    [owner, agent, other] = await ethers.getSigners();
+    const MandateRegistry = await ethers.getContractFactory("MandateRegistry");
+    mandates = await MandateRegistry.deploy();
+    expiry = (await ethers.provider.getBlock("latest")).timestamp + 86400;
+  });
+
+  it("validates an accepted mandate for the agreed commission", async function () {
+    await mandates.connect(owner).createMandate(agent.address, LISTING_REF, commissionBps, expiry);
+    await mandates.connect(agent).acceptMandate(1);
+
+    const [ok, bps] = await mandates.validate(1, owner.address, agent.address, LISTING_REF);
+    expect(ok).to.equal(true);
+    expect(bps).to.equal(commissionBps);
+  });
+
+  it("does not validate a pending mandate or the wrong party", async function () {
+    await mandates.connect(owner).createMandate(agent.address, LISTING_REF, commissionBps, expiry);
+
+    let [ok] = await mandates.validate(1, owner.address, agent.address, LISTING_REF);
+    expect(ok).to.equal(false);
+
+    await mandates.connect(agent).acceptMandate(1);
+    [ok] = await mandates.validate(1, other.address, agent.address, LISTING_REF);
+    expect(ok).to.equal(false);
+    [ok] = await mandates.validate(1, owner.address, other.address, LISTING_REF);
+    expect(ok).to.equal(false);
+  });
+
+  it("invalidates a mandate once revoked by the owner", async function () {
+    await mandates.connect(owner).createMandate(agent.address, LISTING_REF, commissionBps, expiry);
+    await mandates.connect(agent).acceptMandate(1);
+    await mandates.connect(owner).revokeMandate(1);
+
+    const [ok] = await mandates.validate(1, owner.address, agent.address, LISTING_REF);
+    expect(ok).to.equal(false);
+  });
+
+  it("caps commission at 3000 bps", async function () {
+    await expect(
+      mandates.connect(owner).createMandate(agent.address, LISTING_REF, 3001, expiry)
+    ).to.be.revertedWith("bad commission");
   });
 });

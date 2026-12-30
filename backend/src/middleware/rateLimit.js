@@ -23,4 +23,12 @@ const authLimiter = rateLimit({
   message: { error: "too many auth attempts, try again later" },
 });
 
-module.exports = { apiLimiter, authLimiter };
+const contactLimiter = rateLimit({
+  windowMs,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many messages. Please try again later." },
+});
+
+module.exports = { apiLimiter, authLimiter, contactLimiter };

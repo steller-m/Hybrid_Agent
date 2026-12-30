@@ -11,6 +11,7 @@ router.get("/health", (req, res) => {
   });
 });
 
+router.use("/contact", require("./contactRoutes"));
 router.use("/config", require("./configRoutes"));
 router.use("/auth", require("./authRoutes"));
 router.use("/listings", require("./listingRoutes"));

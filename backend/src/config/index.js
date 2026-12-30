@@ -64,6 +64,7 @@ const config = {
   // Transactional email via SendGrid API. Logs to console when unconfigured.
   email: {
     from: process.env.EMAIL_FROM || "HybridAgent <no-reply@hybridagent.local>",
+    supportTo: (process.env.SUPPORT_EMAIL || "").trim(),
     sendgridApiKey: process.env.SENDGRID_API_KEY || "",
   },
 };

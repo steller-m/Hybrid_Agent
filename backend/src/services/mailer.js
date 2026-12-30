@@ -1,7 +1,7 @@
 // Sends email via SendGrid transactional API
 const config = require("../config");
 
-async function send({ to, subject, text }) {
+async function send({ to, subject, text, replyTo, signal }) {
   if (!config.email.configured) {
     console.log(`\n──────── EMAIL ────────\nTo: ${to}\nSubject: ${subject}\n\n${text}\n───────────────────────\n`);
     return { ok: true, channel: "console" };
@@ -14,6 +14,7 @@ async function send({ to, subject, text }) {
 
   const res = await fetch("https://api.sendgrid.com/v3/mail/send", {
     method: "POST",
+    signal,
     headers: {
       "Content-Type": "application/json",
       "Authorization": `Bearer ${config.email.sendgridApiKey}`,
@@ -21,6 +22,7 @@ async function send({ to, subject, text }) {
     body: JSON.stringify({
       personalizations: [{ to: [{ email: to }] }],
       from: { email: fromEmail, name: fromName },
+      ...(replyTo && { reply_to: { email: replyTo } }),
       subject,
       content: [{ type: "text/plain", value: text }],
     }),
